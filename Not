@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=none">
+    <title>Token Clicker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #ffffff;
+            font-family: 'Arial', sans-serif;
+            touch-action: none;
+            overflow: hidden;
+        }
+        /* Tanga turadigan joy */
+        .coin-container {
+            width: 250px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 180px; /* Tanga hajmi */
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .coin-container:active {
+            transform: scale(0.9); /* Bosilganda kichrayish effekti */
+        }
+        
+        .floating-num {
+            position: absolute;
+            color: #000000;
+            font-weight: 900;
+            font-size: 35px;
+            pointer-events: none;
+            animation: floatUp 0.6s ease-out forwards;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-120px); }
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            color: white;
+            padding: 25px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between py-10 h-screen">
+
+    <div class="w-full flex justify-between px-8">
+        <div onclick="showModal('referral')" class="flex items-center gap-2 cursor-pointer">
+            <span class="text-2xl">🆙</span>
+            <span class="font-bold text-gray-800 text-lg italic">referral</span>
+        </div>
+        <div onclick="showModal('main')" class="flex items-center gap-2 cursor-pointer">
+            <span class="text-2xl">🏟️</span>
+            <span class="font-bold text-gray-800 text-lg italic">main</span>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <div class="flex items-center justify-center gap-1 text-blue-500 font-bold mb-1">
+            <span>🌀</span> your Token
+        </div>
+        <div id="score" class="text-7xl font-black text-black">0</div>
+    </div>
+
+    <div class="coin-container" id="tap-area">
+        🪙
+    </div>
+
+    <div class="flex gap-6 text-center text-black font-black bg-gray-100 p-4 rounded-2xl">
+        <div><div id="days" class="text-4xl">59</div><div class="text-gray-500 text-xs uppercase">day</div></div>
+        <div class="text-3xl">:</div>
+        <div><div id="hours" class="text-4xl">41</div><div class="text-gray-500 text-xs uppercase">hour</div></div>
+        <div class="text-3xl">:</div>
+        <div><div id="seconds" class="text-4xl">56</div><div class="text-gray-500 text-xs uppercase">second</div></div>
+    </div>
+
+    <div onclick="showModal('info')" class="flex items-center gap-2 cursor-pointer mb-4">
+        <span class="text-2xl">📋</span>
+        <span class="font-bold text-gray-800 text-lg underline italic">malumot</span>
+    </div>
+
+    <div id="modal-info" class="modal">
+        <h2 class="text-3xl font-black mb-6 text-yellow-500">INFO</h2>
+        <p class="text-lg mb-6">Collect tokens and exchange them for UFC NFT Gifts!</p>
+        <p>💰 1,000 Tokens = 1x Snoop Dogg NFT</p>
+        <p>🔥 3,000 Tokens = 1x Snoop Cigar NFT</p>
+        <button onclick="closeModal()" class="mt-12 bg-yellow-600 text-white w-full py-4 rounded-xl font-black">BACK</button>
+    </div>
+
+    <div id="modal-main" class="modal">
+        <h2 class="text-3xl font-black mb-6 text-blue-500">TASKS</h2>
+        <div class="space-y-4">
+            <div class="flex justify-between bg-gray-800 p-5 rounded-xl"><span>@ofufc</span> <span class="text-green-400">+100</span></div>
+            <div class="flex justify-between bg-gray-800 p-5 rounded-xl"><span>@rxufc</span> <span class="text-green-400">+190</span></div>
+        </div>
+        <button onclick="closeModal()" class="mt-12 bg-white text-black w-full py-4 rounded-xl font-black">CLOSE</button>
+    </div>
+
+    <div id="modal-referral" class="modal">
+        <h2 class="text-3xl font-black mb-6">FRIENDS</h2>
+        <p class="text-xl mb-8">Get <span class="text-yellow-400">+70 Tokens</span> for each friend!</p>
+        <button onclick="closeModal()" class="bg-blue-600 w-full py-4 rounded-xl font-bold">CLOSE</button>
+    </div>
+
+    <script>
+        let score = 0;
+        const scoreEl = document.getElementById('score');
+        const tapArea = document.getElementById('tap-area');
+
+        function handleTap(e) {
+            score += 2;
+            scoreEl.innerText = score;
+            
+            let x, y;
+            if(e.type === 'touchstart') {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else {
+                x = e.clientX;
+                y = e.clientY;
+            }
+            createFloatingText(x, y);
+        }
+
+        tapArea.addEventListener('touchstart', (e) => { e.preventDefault(); handleTap(e); });
+        tapArea.addEventListener('mousedown', (e) => { handleTap(e); });
+
+        function createFloatingText(x, y) {
+            const num = document.createElement('div');
+            num.innerText = '+2';
+            num.className = 'floating-num';
+            num.style.left = `${x - 20}px`;
+            num.style.top = `${y - 40}px`;
+            document.body.appendChild(num);
+            setTimeout(() => num.remove(), 600);
+        }
+
+        function showModal(id) { document.getElementById('modal-' + id).style.display = 'block'; }
+        function closeModal() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+
+        // Timer
+        let d = 59, h = 41, m = 56, s = 0;
+        setInterval(() => {
+            if (s > 0) s--;
+            else { s = 59; if (m > 0) m--; else { m = 59; if (h > 0) h--; else { h = 23; if (d > 0) d--; } } }
+            document.getElementById('days').innerText = d;
+            document.getElementById('hours').innerText = h;
+            document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+        }, 1000);
+    </script>
+</body>
+</html>
